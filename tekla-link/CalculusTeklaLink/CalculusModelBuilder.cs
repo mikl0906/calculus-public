@@ -19,6 +19,10 @@ public static class CalculusModelBuilder
         if (father is null) return Guid.Empty;
         var guid = father.Identifier.GUID;
         if (guid != Guid.Empty) return guid;
+        // No id either: an orphaned rebar (its host part deleted), which Tekla
+        // hands back with an empty Beam as father. Selecting that throws
+        // "Identifier not valid" — nothing to resolve (FIN04A, Nov 26 2026).
+        if (father.Identifier.ID <= 0) return Guid.Empty;
         try
         {
             if (father.Select() && father.Identifier.GUID != Guid.Empty) return father.Identifier.GUID;
@@ -121,7 +125,7 @@ public static class CalculusModelBuilder
                 {
                     // Sent with an empty host, Calculus refused the whole
                     // transfer (Nov 2026): leave this one out, say which.
-                    Log.Warning("Skipping rebar {RebarGuid}: Tekla gives no host part for it", teklaRebar.Identifier.GUID);
+                    Log.Warning("Skipping rebar {RebarGuid}: it has no host part in Tekla (orphaned — its part was deleted?)", teklaRebar.Identifier.GUID);
                     continue;
                 }
                 string fatherId = teklaToCalculusIdMap.TryGetValue(teklaFatherId, out var v) ? v : teklaFatherId.ToString();
