@@ -328,6 +328,8 @@ public class Line : ModelObject
     public Vec3 Start { get; set; }
     public Vec3 End { get; set; }
     public int Class { get; set; }
+    /// <summary>How far (mm) the line is drawn past both ends (Nov 2026).</summary>
+    public double Extension { get; set; } = 1000;
     public Dictionary<string, string> Userdata { get; set; } = [];
 }
 
